@@ -1,3 +1,54 @@
+<?php
+
+use App\Models\Category;
+use App\Models\Course;
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
+use Livewire\WithPagination;
+
+new #[Layout('layouts.app')] class extends Component
+{
+    use WithPagination;
+
+    public $search = '';
+    public $categoryId = '';
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingCategoryId()
+    {
+        $this->resetPage();
+    }
+
+    public function with(): array
+    {
+        $categories = Category::orderBy('name')->get();
+
+        $courses = Course::with(['category', 'instructor', 'reviews'])
+            ->where('is_published', true)
+            ->when($this->search, function ($query) {
+                $query->where(function ($q) {
+                    $q->where('title', 'like', '%' . $this->search . '%')
+                      ->orWhere('description', 'like', '%' . $this->search . '%');
+                });
+            })
+            ->when($this->categoryId, function ($query) {
+                $query->where('category_id', $this->categoryId);
+            })
+            ->latest()
+            ->paginate(12);
+
+        return [
+            'courses' => $courses,
+            'categories' => $categories,
+        ];
+    }
+}
+?>
+
 <x-slot name="header">
     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
         Katalog Kursus
@@ -75,7 +126,6 @@
                                 </div>
                             </div>
                             
-                            <!-- Will change this to Link to Course Detail once route is made -->
                             <a href="{{ route('student.courses.show', $course) }}" class="block w-full text-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                                 Lihat Detail
                             </a>

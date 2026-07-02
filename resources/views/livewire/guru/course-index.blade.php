@@ -1,3 +1,40 @@
+<?php
+
+use App\Models\Course;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
+use Livewire\WithPagination;
+
+new #[Layout('layouts.guru')] class extends Component
+{
+    use WithPagination;
+
+    public $search = '';
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function with(): array
+    {
+        $courses = Course::with(['category', 'enrollments'])
+            ->where('user_id', Auth::id())
+            ->when($this->search, function ($query) {
+                $query->where('title', 'like', '%' . $this->search . '%')
+                      ->orWhere('description', 'like', '%' . $this->search . '%');
+            })
+            ->latest()
+            ->paginate(10);
+
+        return [
+            'courses' => $courses,
+        ];
+    }
+}
+?>
+
 <x-slot name="header">
     <div class="flex items-center justify-between">
         <h2 class="font-semibold text-xl text-slate-800 leading-tight">
@@ -49,36 +86,30 @@
                                 <th class="px-6 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-slate-100 bg-white text-xs font-medium text-slate-850">
                             @foreach($courses as $course)
-                                <tr class="hover:bg-slate-50/50 transition">
+                                <tr class="hover:bg-slate-50 transition">
                                     <td class="px-6 py-4">
-                                        <div class="font-semibold text-slate-900 text-sm leading-snug">{{ $course->title }}</div>
-                                        <div class="text-xs text-slate-400 mt-0.5 line-clamp-1 max-w-sm">{{ $course->description }}</div>
+                                        <div class="font-bold text-slate-900 text-sm leading-snug">{{ $course->title }}</div>
+                                        <div class="text-[10px] text-slate-400 line-clamp-1 mt-0.5">{{ Str::limit($course->description, 100) }}</div>
                                     </td>
-                                    <td class="px-6 py-4 text-xs font-medium text-slate-700">
-                                        {{ $course->category->name ?? '-' }}
+                                    <td class="px-6 py-4 whitespace-nowrap text-slate-600">
+                                        {{ $course->category?->name ?? 'Uncategorized' }}
                                     </td>
-                                    <td class="px-6 py-4 text-xs font-semibold text-slate-950">
+                                    <td class="px-6 py-4 whitespace-nowrap font-semibold text-slate-800">
                                         Rp {{ number_format($course->price, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-6 py-4 text-xs text-slate-600">
+                                    <td class="px-6 py-4 whitespace-nowrap text-slate-600">
                                         {{ $course->enrollments->count() }} Murid
                                     </td>
-                                    <td class="px-6 py-4">
-                                        @if($course->is_published)
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">
-                                                Aktif / Published
-                                            </span>
-                                        @else
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                                Draft / Menunggu Verifikasi
-                                            </span>
-                                        @endif
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2.5 py-0.5 text-[9px] font-bold rounded-full {{ $course->is_published ? 'bg-green-105 text-green-800' : 'bg-amber-100 text-amber-800' }}">
+                                            {{ $course->is_published ? 'Aktif / Rilis' : 'Draf / Pending' }}
+                                        </span>
                                     </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <a href="{{ route('guru.courses.manage', $course) }}" class="inline-flex items-center px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
-                                            Kelola Kursus & Silabus
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                                        <a href="{{ route('guru.courses.manage', $course) }}" class="inline-flex items-center justify-center px-4 py-2 border border-slate-200 hover:bg-slate-50 font-bold rounded-xl text-violet-650 hover:text-violet-850 transition">
+                                            Kelola Silabus
                                         </a>
                                     </td>
                                 </tr>
@@ -86,11 +117,11 @@
                         </tbody>
                     </table>
                 </div>
+
                 <div class="p-4 border-t border-slate-100">
                     {{ $courses->links() }}
                 </div>
             @endif
         </div>
-
     </div>
 </div>

@@ -51,28 +51,28 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
     // User / Student Routes (Available for all authenticated users to view catalog)
-    Route::get('/courses', \App\Livewire\Student\CourseCatalog::class)->name('student.courses.catalog');
+    \Livewire\Volt\Volt::route('/courses', 'student.katalog-kursus')->name('student.courses.catalog');
     
     // Course Details and Enrollment
     Route::get('/courses/{course}', [App\Http\Controllers\Student\CourseController::class, 'show'])->name('student.courses.show');
     Route::post('/courses/{course}/enroll', [App\Http\Controllers\Student\CourseController::class, 'enroll'])->name('student.courses.enroll');
     
     // Course Learn Page (Accessible for Murid, Admin, and Instructor)
-    Route::get('/courses/{course}/learn', \App\Livewire\Student\CourseLearn::class)->name('student.courses.learn');
+    \Livewire\Volt\Volt::route('/courses/{course}/learn', 'student.course-learn')->name('student.courses.learn');
 });
 
 // Murid specific routes (like enrolled courses)
 Route::middleware(['auth', 'role:murid'])->group(function () {
-    Route::get('/student/dashboard', \App\Livewire\Student\Dashboard::class)->name('student.dashboard');
+    \Livewire\Volt\Volt::route('/student/dashboard', 'student.dashboard')->name('student.dashboard');
     \Livewire\Volt\Volt::route('/my-courses', 'student.my-courses')->name('student.courses.my');
 });
 
 // Halaman khusus yang HANYA bisa diakses oleh role 'guru'
 Route::middleware(['auth', 'role:guru'])->group(function () {
-    Route::get('/guru/dashboard', \App\Livewire\Guru\Dashboard::class)->name('guru.dashboard');
-    Route::get('/guru/courses', \App\Livewire\Guru\CourseIndex::class)->name('guru.courses.index');
-    Route::get('/guru/courses/{course}/manage', \App\Livewire\Guru\CourseManage::class)->name('guru.courses.manage');
-    Route::get('/guru/submissions/{submission}/grade', \App\Livewire\Guru\GradeSubmission::class)->name('guru.submissions.grade');
+    \Livewire\Volt\Volt::route('/guru/dashboard', 'guru.dashboard')->name('guru.dashboard');
+    \Livewire\Volt\Volt::route('/guru/courses', 'guru.course-index')->name('guru.courses.index');
+    \Livewire\Volt\Volt::route('/guru/courses/{course}/manage', 'guru.course-manage')->name('guru.courses.manage');
+    \Livewire\Volt\Volt::route('/guru/submissions/{submission}/grade', 'guru.grade-submission')->name('guru.submissions.grade');
 });
 
 // Halaman khusus yang HANYA bisa diakses oleh role 'admin'
@@ -84,7 +84,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::patch('/admin/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('admin.users.toggleActive');
     Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');
     
-    Route::get('/admin/courses', \App\Livewire\Admin\CourseIndex::class)->name('admin.courses.index');
+    \Livewire\Volt\Volt::route('/admin/courses', 'admin.course-index')->name('admin.courses.index');
     \Livewire\Volt\Volt::route('/admin/payments', 'admin.payment-index')->name('admin.payments.index');
 });
 

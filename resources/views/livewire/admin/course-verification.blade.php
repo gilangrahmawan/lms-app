@@ -1,3 +1,43 @@
+<?php
+
+use App\Models\Course;
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
+use Livewire\WithPagination;
+
+new #[Layout('layouts.admin')] class extends Component
+{
+    use WithPagination;
+
+    public function approve(Course $course)
+    {
+        $course->update(['is_published' => true]);
+        
+        session()->flash('success', 'Kursus "' . $course->title . '" berhasil disetujui dan dipublikasikan.');
+    }
+
+    public function reject(Course $course)
+    {
+        $title = $course->title;
+        $course->delete();
+        
+        session()->flash('success', 'Kursus "' . $title . '" telah ditolak dan dihapus.');
+    }
+
+    public function with(): array
+    {
+        $courses = Course::with(['category', 'instructor'])
+            ->where('is_published', false)
+            ->latest()
+            ->paginate(10);
+
+        return [
+            'courses' => $courses
+        ];
+    }
+}
+?>
+
 <x-slot name="header">
     Verifikasi Kursus
 </x-slot>
